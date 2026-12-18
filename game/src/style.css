@@ -188,18 +188,18 @@ button { font-family: inherit; cursor: pointer; }
 }
 .card .suit-tag { position: absolute; top: 11px; right: 11px; z-index: 2; color: #fff;
   font-size: 15px; font-weight: 900; letter-spacing: 1.6px; text-shadow: 0 1px 3px rgba(0,0,0,.65); }
-.card .cname { position: relative; z-index: 2; margin: 41px 0 0 2px; font-size: 17.5px; font-weight: 900;
-  line-height: 1.08; min-height: 38px; }
+.card .cname { position: relative; z-index: 2; margin: 40px 0 0 2px; font-size: 16.5px; font-weight: 900;
+  line-height: 1.08; min-height: 23px; white-space: nowrap; }
 .card .art {
-  height: 74px; border-radius: 10px; margin: 3px 0 7px; display: grid; place-items: center;
-  font-size: 52px; color: #fff8ea; text-shadow: 0 3px 9px rgba(0,0,0,.65);
+  height: 60px; border-radius: 10px; margin: 2px 0 6px; display: grid; place-items: center;
+  font-size: 44px; color: #fff8ea; text-shadow: 0 3px 9px rgba(0,0,0,.65);
   background:
     radial-gradient(circle at 50% 38%, rgba(255,255,255,.5), transparent 55%),
     repeating-linear-gradient(45deg, rgba(255,255,255,.09) 0 5px, transparent 5px 11px),
     linear-gradient(160deg, var(--suit), var(--deep));
   border: 2px solid rgba(90,55,15,.65); box-shadow: inset 0 -12px 20px rgba(0,0,0,.4);
 }
-.card .effect { font-size: 19px; font-weight: 900; text-align: center; line-height: 1.15; }
+.card .effect { font-size: 17px; font-weight: 900; text-align: center; line-height: 1.15; }
 .card .effect .echo-plus { color: #b3540a; }
 .card .effect .known-minus { color: #a31616; }
 .card .flavour { font-size: 11.5px; font-style: italic; text-align: center; color: #6b4a22; margin-top: 3px; }
@@ -216,7 +216,7 @@ button { font-family: inherit; cursor: pointer; }
 /* ---------- overlays: title / victory / defeat ---------- */
 .overlay { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; padding: 30px 70px;
-  background: radial-gradient(820px 520px at 50% 40%, rgba(70,26,50,.88), rgba(12,5,16,.94) 78%); }
+  background: radial-gradient(820px 520px at 50% 40%, rgba(62,22,44,.97), rgba(10,4,14,.985) 78%); }
 .overlay h1 { font-size: 92px; font-weight: 900; letter-spacing: 7px; line-height: .98; color: #ffb45e;
   text-shadow: 0 4px 0 #5a2405, 0 0 46px rgba(255,140,40,.65); }
 .overlay h1 .thin { color: #f3e6cf; }
@@ -234,8 +234,17 @@ button { font-family: inherit; cursor: pointer; }
 .big-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
 .big-btn small { display: block; font-size: 12.5px; letter-spacing: 1.5px; color: #6b3a08; margin-top: 3px; }
 .fan { display: flex; justify-content: center; margin-bottom: 4px; }
-.fan .mini { width: 96px; height: 132px; border-radius: 11px; margin: 0 -13px; display: grid; place-items: center;
-  font-size: 46px; color: #fff8ea; text-shadow: 0 3px 8px rgba(0,0,0,.6);
+.fan .mini { width: 84px; height: 114px; border-radius: 11px; margin: 0 -13px; display: grid; place-items: center;
+  font-size: 40px; color: #fff8ea; text-shadow: 0 3px 8px rgba(0,0,0,.6);
   border: 3px solid #e8cf9e; box-shadow: 0 16px 30px rgba(0,0,0,.65); }
 .overlay.defeat h1 { color: #ff6a5c; text-shadow: 0 4px 0 #4d0d0d, 0 0 46px rgba(255,60,40,.55); }
 .overlay.victory h1 { color: #ffe27a; text-shadow: 0 4px 0 #6b4a08, 0 0 52px rgba(255,210,80,.7); }
+
+#ledger .ledger-foot { margin-top: 12px; border-top: 2px dashed #8a6238; padding-top: 10px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; gap: 6px; }
+#ledger .ledger-foot .n { font-size: 23px; font-weight: 900; line-height: 1; }
+#ledger .ledger-foot .l { font-size: 10px; letter-spacing: 1.2px; color: #6b4a22; margin-top: 3px; }
+#table-felt::before, #table-felt::after { position: absolute; top: 50%; transform: translateY(-50%);
+  font-size: 92px; color: rgba(255,205,140,.13); letter-spacing: 26px; }
+#table-felt::before { content: '▲ ≈'; left: 34px; }
+#table-felt::after { content: '◆ ✦'; right: 34px; }

@@ -13,13 +13,15 @@ let audio = null;
 let busy = false;
 
 // ---- deterministic screenshot scenes (real state, real render, fixed seed) ----
-function findInDeck(suit, kind) {
-  const i = state.deck.findIndex((c) => c.suit === suit && (!kind || c.kind === kind));
-  return i >= 0 ? state.deck.splice(i, 1)[0] : null;
-}
-function setHand(specs) {
-  state.discard.push(...state.hand);
-  state.hand = specs.map(([suit, kind]) => findInDeck(suit, kind)).filter(Boolean);
+function setHand(uids) {
+  // Search deck + discard + current hand: a wanted design may already be dealt.
+  const pool = [...state.deck, ...state.discard, ...state.hand];
+  state.hand = uids.map((uid) => {
+    const i = pool.findIndex((c) => c.uid === uid);
+    return i >= 0 ? pool.splice(i, 1)[0] : null;
+  }).filter(Boolean);
+  state.deck = pool.slice(0, 26); // 36 cards = 5 in hand + 26 deck + 5 discard
+  state.discard = pool.slice(26);
 }
 function shotScene(name) {
   state.screen = 'duel';
@@ -29,7 +31,7 @@ function shotScene(name) {
     state.player.energy = 2; state.turn = 4;
     state.ledger = { ember: 2, tide: 1, thorn: 1, gale: 0 };
     state.echoSuit = 'ember'; state.echoChain = 3; state.bestEcho = 3; state.cardsPlayed = 9;
-    setHand([['ember', 'attack'], ['ember', 'ward'], ['tide', 'attack'], ['gale', 'attack'], ['thorn', 'block']]);
+    setHand(['ember-3', 'ember-0', 'tide-0', 'gale-6', 'thorn-4']); // Forge Blow echoes for 14
     state.log = 'Forge Blow: 12 damage. Echo ×3! One more Ember and the Ledger will know it…';
   } else if (name === 'ledger') {
     // Second Warden: two suits already KNOWN, armour active, Gale chain running.
@@ -38,14 +40,15 @@ function shotScene(name) {
     state.player.hp = 23; state.player.block = 0; state.player.energy = 3; state.turn = 9;
     state.ledger = { ember: 3, tide: 3, thorn: 2, gale: 1 };
     state.echoSuit = 'gale'; state.echoChain = 2; state.bestEcho = 4; state.cardsPlayed = 21;
-    setHand([['gale', 'attack'], ['ember', 'attack'], ['tide', 'heal'], ['thorn', 'attack'], ['gale', 'block']]);
+    setHand(['gale-3', 'ember-3', 'tide-5', 'thorn-3', 'gale-1']); // known Ember attack shows -3
     state.log = 'The Ledger KNOWS Ember and Tide — armour +3 vs both. Switch suits or bleed value.';
   } else if (name === 'victory') {
     state.screen = 'victory'; state.wardenIndex = 2; state.player.hp = 18;
     state.turn = 17; state.cardsPlayed = 41; state.bestEcho = 5;
-    state.warden.hp = 0;
+    state.warden = { ...WARDENS[2], hp: 0, maxHp: WARDENS[2].hp, block: 0, intentIndex: 0 };
   } else if (name === 'defeat') {
     state.screen = 'defeat'; state.wardenIndex = 1; state.player.hp = 0;
+    state.warden = { ...WARDENS[1], hp: 19, maxHp: WARDENS[1].hp, block: 0, intentIndex: 2 };
     state.turn = 11; state.cardsPlayed = 26; state.bestEcho = 3;
   } else if (name === 'title') {
     state.screen = 'title';
@@ -97,7 +100,7 @@ const FLAVOUR = {
 function cardHtml(card, i) {
   const suit = suitById(card.suit);
   const affordable = card.cost <= state.player.energy;
-  const known = isKnown(state, card.suit);
+  const known = isKnown(state, card.suit) && (card.kind === 'attack' || card.kind === 'ward');
   return `<button class="card dealt ${affordable ? 'playable' : 'unaffordable'}" data-play="${i}"
       style="--suit:${suit.color};--deep:${suit.deep};animation-delay:${i * 55}ms"
       aria-label="Play ${esc(card.name)}, ${suit.name}, cost ${card.cost}">
@@ -125,7 +128,12 @@ function ledgerHtml() {
   return `<aside id="ledger"><h2>THE LEDGER</h2>
     <div class="sub">every suit you play, written down</div>${rows}
     <p class="rule">A suit recorded <b>${KNOWN_AT}×</b> becomes <b>KNOWN</b>: the Warden armours
-    <b>+${KNOWN_ARMOUR}</b> against it. Chain for Echo — then switch before it learns you.</p></aside>`;
+    <b>+${KNOWN_ARMOUR}</b> against it. Chain for Echo — then switch before it learns you.</p>
+    <div class="ledger-foot">
+      <div><div class="n">×${Math.max(1, state.echoChain)}</div><div class="l">ECHO NOW</div></div>
+      <div><div class="n">×${Math.max(1, state.bestEcho)}</div><div class="l">BEST ECHO</div></div>
+      <div><div class="n">${state.cardsPlayed}</div><div class="l">CARDS PLAYED</div></div>
+    </div></aside>`;
 }
 
 function duelHtml() {
